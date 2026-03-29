@@ -6,31 +6,31 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-PASTA_BASE = "base"
+BASE_FOLDER = "base"
 
-def criar_db():
-    documentos = carregar_documentos()
-    chunks = dividir_chunks(documentos)
-    vetorizar_chunks(chunks)
+def create_db():
+    documents = load_documents()
+    chunks = split_chunks(documents)
+    vectorize_chunks(chunks)
 
-def carregar_documentos():
-    carregador = PyPDFDirectoryLoader(PASTA_BASE, glob="*.pdf")
-    documentos = carregador.load()
-    return documentos
+def load_documents():
+    loader = PyPDFDirectoryLoader(BASE_FOLDER, glob="*.pdf")
+    documents = loader.load()
+    return documents
 
-def dividir_chunks(documentos):
-    separador_documentos = RecursiveCharacterTextSplitter(
+def split_chunks(documents):
+    text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=2000,
         chunk_overlap=500,
         length_function=len,
         add_start_index=True
     )
-    chunks = separador_documentos.split_documents(documentos)
+    chunks = text_splitter.split_documents(documents)
     print(len(chunks))
     return chunks
 
-def vetorizar_chunks(chunks):
+def vectorize_chunks(chunks):
     db = Chroma.from_documents(chunks, OpenAIEmbeddings(), persist_directory="db")
-    print("Banco de Dados criado")
+    print("Vector database created")
 
-criar_db()
+create_db()
