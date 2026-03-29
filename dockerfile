@@ -5,13 +5,11 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
 
-COPY . /app
+COPY . .
+RUN chmod +x /app/docker-entrypoint.sh
 
-RUN pip install --upgrade pip && \
-    pip install python-dotenv langchain langchain-openai langchain-community langchain-chroma chromadb openai pypdf langchain-text-splitters
-
-CMD ["python", "main.py"]
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
