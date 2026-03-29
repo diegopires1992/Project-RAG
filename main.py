@@ -7,43 +7,43 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-CAMINHO_DB = "db"
+DB_PATH = "db"
 
 prompt_template = """
-Responda a pergunta do usuário:
-{pergunta} 
+Answer the user question:
+{question}
 
-com base nessas informações abaixo:
+based on the information below:
 
-{base_conhecimento}"""
+{knowledge_base}"""
 
-def perguntar():
-    pergunta = input("Escreva sua pergunta: ")
+def ask_question():
+    question = input("Write your question: ")
 
-    # carregar o banco de dados
-    funcao_embedding = OpenAIEmbeddings()
-    db = Chroma(persist_directory=CAMINHO_DB, embedding_function=funcao_embedding)
+    # load the database
+    embedding_function = OpenAIEmbeddings()
+    db = Chroma(persist_directory=DB_PATH, embedding_function=embedding_function)
 
-    # comparar a pergunta do usuario (embedding) com o meu banco de dados
-    resultados = db.similarity_search_with_relevance_scores(pergunta, k=4)
-    if len(resultados) == 0 or resultados[0][1] < 0.7:
-        print("Não conseguiu encontrar alguma informação relevante na base")
+    # compare the user question embedding against the database
+    results = db.similarity_search_with_relevance_scores(question, k=4)
+    if len(results) == 0 or results[0][1] < 0.7:
+        print("Could not find relevant information in the knowledge base.")
         return
     
-    textos_resultado = []
-    for resultado in resultados:
-        texto = resultado[0].page_content
-        textos_resultado.append(texto)
+    result_texts = []
+    for result in results:
+        text = result[0].page_content
+        result_texts.append(text)
     
-    base_conhecimento = "\n\n----\n\n".join(textos_resultado)
+    knowledge_base = "\n\n----\n\n".join(result_texts)
     prompt = ChatPromptTemplate.from_template(prompt_template)
-    prompt = prompt.invoke({"pergunta": pergunta, "base_conhecimento": base_conhecimento})
+    prompt = prompt.invoke({"question": question, "knowledge_base": knowledge_base})
     # print(prompt)
 
-    modelo = ChatOpenAI()
-    texto_resposta = modelo.invoke(prompt).content
-    print("Resposta da IA:", texto_resposta)
+    model = ChatOpenAI()
+    response_text = model.invoke(prompt).content
+    print("AI response:", response_text)
 
 
 
-perguntar()
+ask_question()
